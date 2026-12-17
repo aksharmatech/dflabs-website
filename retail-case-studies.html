@@ -1,0 +1,1431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Retail Data &amp; AI Case Studies – Data Foundation Labs</title>
+  <meta name="description" content="Seven example engagements showing how data engineering and AI turn scattered Shopify, Amazon and big-box retail data into decisions that protect margin." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Mono:wght@300;400;500&family=Figtree:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --navy:      #0b1528;
+      --navy-mid:  #0f1e35;
+      --navy-light:#152240;
+      --blue:      #1a7fd4;
+      --blue-b:    #1565b8;
+      --blue-light:#3b9eff;
+      --cyan:      #00c9e4;
+      --white:     #ffffff;
+      --off-white: #e8edf5;
+      --muted:     #8fa4c0;
+      --dim:       #3d5270;
+      --border:    rgba(255,255,255,0.08);
+      --border-b:  rgba(26,127,212,0.3);
+      --font-h:    'Playfair Display', Georgia, serif;
+      --font-b:    'Figtree', sans-serif;
+      --font-m:    'DM Mono', monospace;
+      --max-w:     1220px;
+      --r:         14px;
+    }
+    html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+    body {
+      font-family: var(--font-b);
+      background: var(--navy);
+      color: var(--white);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background:
+        radial-gradient(ellipse 120% 50% at 70% 10%, rgba(26,127,212,0.06) 0%, transparent 60%),
+        radial-gradient(ellipse 80% 40% at 10% 80%, rgba(0,201,228,0.04) 0%, transparent 55%);
+    }
+    a { text-decoration: none; color: inherit; }
+    .container { max-width: var(--max-w); margin: 0 auto; padding: 0 36px; position: relative; z-index: 1; }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+      padding: 18px 0;
+      transition: background 0.4s, border-color 0.4s;
+    }
+    nav.scrolled {
+      background: rgba(11,21,40,0.92);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; }
+    .logo { display: flex; align-items: center; gap: 11px; }
+    .logo-icon {
+      width: 38px; height: 38px; border-radius: 9px;
+      background: linear-gradient(135deg, var(--blue) 0%, var(--cyan) 100%);
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .logo-icon svg { width: 20px; height: 20px; fill: none; stroke: #fff; stroke-width: 1.8; }
+    .logo-wordmark { display: flex; flex-direction: column; line-height: 1; }
+    .logo-wordmark strong { font-family: var(--font-b); font-weight: 700; font-size: 0.95rem; letter-spacing: -0.01em; }
+    .logo-wordmark span { font-family: var(--font-m); font-size: 0.65rem; color: var(--blue-light); letter-spacing: 0.1em; margin-top: 2px; }
+    .nav-links { display: flex; align-items: center; gap: 32px; list-style: none; }
+    .nav-links a { font-size: 0.875rem; color: var(--muted); transition: color 0.2s; }
+    .nav-links a:hover, .nav-links a.active { color: var(--white); }
+    .nav-cta {
+      background: var(--blue); color: #fff !important;
+      padding: 9px 22px; border-radius: 100px;
+      font-weight: 600 !important; font-size: 0.85rem !important;
+      transition: background 0.2s, transform 0.2s !important;
+    }
+    .nav-cta:hover { background: var(--blue-b); transform: translateY(-1px); }
+    .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; z-index: 201; }
+    .hamburger span { display: block; width: 24px; height: 2px; background: var(--white); border-radius: 2px; transition: 0.3s; }
+
+    /* BUTTONS + LABELS */
+    .btn-primary {
+      background: var(--blue); color: #fff;
+      padding: 14px 32px; border-radius: 100px;
+      font-weight: 600; font-size: 0.95rem;
+      display: inline-flex; align-items: center; gap: 8px;
+      transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+    }
+    .btn-primary:hover { background: var(--blue-b); transform: translateY(-2px); box-shadow: 0 12px 32px rgba(26,127,212,0.35); }
+    .btn-ghost {
+      border: 1px solid var(--border-b); color: var(--muted);
+      padding: 14px 32px; border-radius: 100px;
+      font-weight: 400; font-size: 0.95rem;
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .btn-ghost:hover { border-color: var(--blue-light); color: var(--white); }
+    section { position: relative; z-index: 1; }
+    .s-label {
+      font-family: var(--font-m); font-size: 0.7rem; letter-spacing: 0.15em;
+      color: var(--blue-light); text-transform: uppercase; margin-bottom: 12px;
+    }
+    .s-title {
+      font-family: var(--font-h); font-size: clamp(1.9rem, 3.5vw, 3rem);
+      font-weight: 700; line-height: 1.1; letter-spacing: -0.01em; margin-bottom: 18px;
+    }
+    .s-sub { font-size: 1rem; color: var(--muted); line-height: 1.75; max-width: 680px; }
+
+    /* HERO */
+    #hero { padding: 170px 0 80px; position: relative; overflow: hidden; }
+    .hero-label {
+      font-family: var(--font-m); font-size: 0.72rem; letter-spacing: 0.16em;
+      color: var(--blue-light); text-transform: uppercase; margin-bottom: 20px;
+    }
+    #hero h1 {
+      font-family: var(--font-h); font-size: clamp(2.5rem, 5.5vw, 4.6rem);
+      font-weight: 900; line-height: 1.05; letter-spacing: -0.01em;
+      max-width: 900px; margin-bottom: 28px;
+    }
+    #hero h1 .hl { color: var(--blue-light); }
+    .hero-sub { font-size: clamp(1rem, 1.6vw, 1.15rem); font-weight: 300; color: var(--muted); max-width: 640px; line-height: 1.75; margin-bottom: 40px; }
+    .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; }
+    .channels { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 44px; }
+    .channel {
+      font-family: var(--font-m); font-size: 0.7rem; letter-spacing: 0.06em;
+      border: 1px solid var(--border-b); color: var(--blue-light);
+      padding: 5px 12px; border-radius: 100px;
+    }
+
+    /* INTRO */
+    #intro { padding: 90px 0; background: var(--navy-mid); }
+    .intro-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 56px; align-items: start; margin-bottom: 56px; }
+    .disclaimer {
+      margin-top: 24px; padding: 16px 20px; border-left: 3px solid var(--blue-light);
+      background: rgba(26,127,212,0.08); border-radius: 0 10px 10px 0;
+      font-size: 0.875rem; color: var(--off-white); line-height: 1.7;
+    }
+    .pattern { list-style: none; display: flex; flex-direction: column; gap: 14px; counter-reset: pat; }
+    .pattern li {
+      counter-increment: pat; display: flex; gap: 18px; align-items: center;
+      background: var(--navy); border: 1px solid var(--border); border-radius: var(--r);
+      padding: 20px 22px; font-size: 0.95rem; line-height: 1.55; color: var(--off-white);
+    }
+    .pattern li::before {
+      content: '0' counter(pat);
+      font-family: var(--font-h); font-weight: 900; font-size: 1.6rem; color: var(--blue-light);
+      flex-shrink: 0; width: 44px;
+    }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--r); background: var(--navy); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+    th, td { text-align: left; padding: 14px 18px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th {
+      font-family: var(--font-m); font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--muted); font-weight: 500; background: rgba(255,255,255,0.02);
+    }
+    tr:last-child td { border-bottom: none; }
+    td { color: var(--off-white); line-height: 1.55; }
+
+    /* CASE CARDS (same component as the Case Studies section on the main page) */
+    .cases-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .case-card {
+      background: var(--navy); border: 1px solid var(--border);
+      border-radius: var(--r); overflow: hidden;
+      transition: border-color 0.3s, transform 0.3s;
+      display: flex; flex-direction: column;
+    }
+    .case-card:hover { border-color: var(--border-b); transform: translateY(-4px); }
+    /* A lone card on the last row sits in the middle column */
+    .cases-grid > .case-card:last-child:nth-child(3n+1) { grid-column: 2; }
+    .case-header { padding: 28px 28px 20px; border-bottom: 1px solid var(--border); }
+    .case-industry {
+      font-family: var(--font-m); font-size: 0.68rem; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--blue-light); margin-bottom: 8px;
+    }
+    .case-header h3 { font-size: 1.05rem; font-weight: 700; }
+    .case-body { padding: 24px 28px 0; flex: 1; }
+    .case-section-label {
+      font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--muted); margin-bottom: 8px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .case-section-label::before { content: ''; display: inline-block; width: 14px; height: 1px; background: var(--muted); }
+    .case-body p { font-size: 0.85rem; color: var(--muted); line-height: 1.7; margin-bottom: 20px; }
+    .case-impact { background: var(--blue); padding: 20px 28px; margin-top: auto; }
+    .case-impact .case-section-label { color: rgba(255,255,255,0.7); }
+    .case-impact .case-section-label::before { background: rgba(255,255,255,0.5); }
+    .case-impact p { color: #d0e8ff; margin-bottom: 0; font-size: 0.875rem; font-weight: 500; }
+    .case-link {
+      display: inline-flex; align-items: center; gap: 6px; margin-top: 14px;
+      font-size: 0.8rem; font-weight: 600; color: #fff;
+      border-bottom: 1px solid rgba(255,255,255,0.4); transition: border-color 0.2s;
+    }
+    .case-link:hover { border-color: #fff; }
+
+    /* CASE STUDIES */
+    .cs { padding: 100px 0; border-top: 1px solid var(--border); }
+    .cs:nth-of-type(even) { background: var(--navy-mid); }
+    .cs-head { position: relative; max-width: 860px; margin-bottom: 44px; }
+    .cs-num {
+      font-family: var(--font-h); font-size: clamp(3.5rem, 7vw, 5.5rem); font-weight: 900;
+      color: rgba(26,127,212,0.18); line-height: 1; display: block; margin-bottom: 8px;
+    }
+    .cs-brand { font-family: var(--font-m); font-size: 0.78rem; color: var(--muted); letter-spacing: 0.04em; margin-bottom: 18px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .cs-brand strong { color: var(--white); font-weight: 500; }
+    .cs-lead { font-size: clamp(1.05rem, 1.7vw, 1.25rem); color: var(--off-white); line-height: 1.65; font-weight: 300; }
+    .cs-lead strong { color: var(--blue-light); font-weight: 600; }
+    .cs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+    .cs-block {
+      background: var(--navy); border: 1px solid var(--border); border-radius: var(--r); padding: 28px 30px;
+    }
+    .cs:nth-of-type(odd) .cs-block { background: var(--navy-mid); }
+    .cs-block h4, .cs-h {
+      font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--muted); margin-bottom: 12px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .cs-block h4::before, .cs-h::before { content: ''; display: inline-block; width: 14px; height: 1px; background: var(--muted); }
+    .cs-block p { font-size: 0.925rem; color: var(--off-white); line-height: 1.75; }
+    .cs-approach { margin-bottom: 0; }
+    .steps { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; background: var(--border); border-radius: var(--r); overflow: hidden; counter-reset: st; }
+    .steps li {
+      counter-increment: st; background: var(--navy); padding: 26px 24px;
+      font-size: 0.875rem; color: var(--muted); line-height: 1.7; position: relative;
+    }
+    .cs:nth-of-type(odd) .steps li { background: var(--navy-mid); }
+    .steps li::before {
+      content: counter(st, decimal-leading-zero);
+      display: block; font-family: var(--font-m); font-size: 0.75rem; color: var(--blue-light);
+      margin-bottom: 10px; letter-spacing: 0.1em;
+    }
+    .steps li strong { color: var(--white); font-weight: 600; }
+
+    /* DIAGRAMS */
+    .diagram {
+      margin: 44px 0; border: 1px solid var(--border-b); border-radius: 18px;
+      background: linear-gradient(180deg, rgba(21,34,64,0.75) 0%, rgba(11,21,40,0.75) 100%);
+      padding: 30px 32px 26px; position: relative; overflow: hidden;
+    }
+    .diagram::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--blue), var(--cyan));
+    }
+    .dg-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+    .dg-title { font-size: 1.05rem; font-weight: 700; line-height: 1.4; }
+    .dg-meta { font-family: var(--font-m); font-size: 0.68rem; color: var(--blue-light); letter-spacing: 0.08em; text-transform: uppercase; }
+    /* The SVG keeps its own aspect ratio (viewBox + height:auto). On narrow screens it scrolls sideways instead of shrinking or stretching. */
+    .dg-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .dg-scroll svg { display: block; width: 100%; height: auto; min-width: 760px; }
+    .dg-hint { display: none; font-family: var(--font-m); font-size: 0.66rem; color: var(--dim); margin-top: 10px; letter-spacing: 0.06em; }
+    .dg-note { font-size: 0.875rem; color: var(--muted); line-height: 1.65; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); }
+
+    /* SVG primitives */
+    .dg-box   { fill: #0f1e35; stroke: rgba(59,158,255,0.38); stroke-width: 1.5; }
+    .dg-hi    { fill: #13294b; stroke: #3b9eff; stroke-width: 1.6; }
+    .dg-solid { fill: #1a7fd4; stroke: none; }
+    .dg-group { fill: rgba(26,127,212,0.05); stroke: rgba(59,158,255,0.32); stroke-width: 1.2; stroke-dasharray: 6 5; }
+    .dg-quiet { fill: none; stroke: rgba(143,164,192,0.4); stroke-width: 1.2; stroke-dasharray: 4 4; }
+    .dg-t  { fill: #ffffff; font-family: 'Figtree', sans-serif; font-size: 15px; font-weight: 600; }
+    .dg-s  { fill: #8fa4c0; font-family: 'Figtree', sans-serif; font-size: 13px; }
+    .dg-k  { fill: #3b9eff; font-family: 'DM Mono', monospace; font-size: 10.5px; letter-spacing: 1.4px; }
+    .dg-ti { fill: #ffffff; font-family: 'Figtree', sans-serif; font-size: 15px; font-weight: 700; }
+    .dg-si { fill: #d6eaff; font-family: 'Figtree', sans-serif; font-size: 13px; }
+    .dg-ki { fill: rgba(255,255,255,0.75); font-family: 'DM Mono', monospace; font-size: 10.5px; letter-spacing: 1.4px; }
+    .dg-big { fill: #ffffff; font-family: 'Playfair Display', Georgia, serif; font-size: 26px; font-weight: 900; }
+    .dg-line  { fill: none; stroke: #3b9eff; stroke-width: 1.6; }
+    .dg-dash  { fill: none; stroke: #3b9eff; stroke-width: 1.4; stroke-dasharray: 5 5; }
+    .dg-ghost { fill: none; stroke: rgba(143,164,192,0.6); stroke-width: 1.4; stroke-dasharray: 4 4; }
+    .dg-axis  { fill: none; stroke: #8fa4c0; stroke-width: 1.4; }
+    .dg-flow  { fill: none; stroke: #00c9e4; stroke-width: 3; }
+
+    /* OUTCOMES */
+    .cs-bottom { display: grid; grid-template-columns: 1.6fr 1fr; gap: 20px; align-items: start; }
+    .outcomes td:nth-child(2) { color: var(--muted); }
+    .outcomes td:nth-child(3) { color: var(--blue-light); font-weight: 600; }
+    .outcomes td:first-child { width: 46%; }
+    .side { display: flex; flex-direction: column; gap: 20px; }
+    .svc-stack { display: flex; flex-wrap: wrap; gap: 8px; }
+    .svc-tag {
+      font-family: var(--font-m); font-size: 0.7rem;
+      border: 1px solid var(--border-b); color: var(--blue-light);
+      padding: 4px 10px; border-radius: 4px;
+    }
+
+    /* CTA */
+    #audit { padding: 110px 0; background: var(--navy-mid); border-top: 1px solid var(--border); }
+    .cta-box {
+      background: var(--navy); border: 1px solid var(--border-b);
+      border-radius: 20px; padding: 72px 80px;
+      text-align: center; position: relative; overflow: hidden;
+    }
+    .cta-box::before {
+      content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+      width: 50%; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--blue-light), transparent);
+    }
+    .cta-box::after {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse 60% 50% at 50% 0%, rgba(26,127,212,0.07), transparent 70%);
+      pointer-events: none;
+    }
+    .cta-box > * { position: relative; z-index: 1; }
+    .cta-box h2 { font-family: var(--font-h); font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 900; margin-bottom: 18px; }
+    .cta-box h2 span { color: var(--blue-light); }
+    .cta-box p { font-size: 1rem; color: var(--muted); max-width: 620px; margin: 0 auto 18px; line-height: 1.75; }
+    .cta-box .hero-actions { justify-content: center; margin-top: 34px; }
+
+    /* FOOTER */
+    footer { border-top: 1px solid var(--border); padding: 60px 0 36px; background: var(--navy); position: relative; z-index: 1; }
+    .footer-grid { display: grid; grid-template-columns: 2.2fr 1fr 1fr 1fr; gap: 48px; margin-bottom: 52px; align-items: start; }
+    .footer-brand p { font-size: 0.875rem; color: var(--muted); line-height: 1.7; margin-top: 16px; max-width: 300px; }
+    .footer-col { display: flex; flex-direction: column; }
+    .footer-col h6 { font-family: var(--font-m); font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); margin: 0 0 18px 0; }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .footer-col a { font-size: 0.875rem; color: var(--muted); transition: color 0.2s; }
+    .footer-col a:hover { color: var(--white); }
+    .footer-bottom {
+      border-top: 1px solid var(--border); padding-top: 28px;
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.8rem; color: var(--dim); flex-wrap: wrap; gap: 12px;
+    }
+
+    /* ANIMATIONS */
+    .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.65s ease, transform 0.65s ease; }
+    .reveal.visible { opacity: 1; transform: none; }
+    @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } }
+
+    /* MOBILE */
+    @media (max-width: 960px) {
+      .nav-links { display: none; }
+      .nav-links.open {
+        display: flex; flex-direction: column; gap: 24px;
+        position: fixed; inset: 0; background: var(--navy);
+        justify-content: center; align-items: center; z-index: 200; font-size: 1.2rem;
+      }
+      .hamburger { display: flex; }
+      .intro-grid, .cs-grid, .cs-bottom, .cases-grid { grid-template-columns: 1fr; }
+      .cases-grid > .case-card:last-child:nth-child(3n+1) { grid-column: auto; }
+      .steps { grid-template-columns: 1fr 1fr; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+      .cta-box { padding: 48px 28px; }
+      .diagram { padding: 24px 20px 20px; }
+      .dg-hint { display: block; }
+    }
+    @media (max-width: 600px) {
+      .container { padding: 0 20px; }
+      .steps { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr; }
+      .footer-bottom { flex-direction: column; align-items: flex-start; }
+      th, td { padding: 12px 14px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Shared SVG definitions (arrowheads) used by every diagram on this page -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#3b9eff"/>
+    </marker>
+    <marker id="arw-ghost" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8fa4c0"/>
+    </marker>
+    <marker id="arw-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#00c9e4"/>
+    </marker>
+  </defs>
+</svg>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="container nav-inner">
+    <a href="data-foundation-labs-ai.html" class="logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 2L4 7l8 5 8-5-8-5zM4 12l8 5 8-5M4 17l8 5 8-5"/></svg>
+      </div>
+      <div class="logo-wordmark">
+        <strong>Data Foundation Labs</strong>
+        <span>DF LABS · IN</span>
+      </div>
+    </a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="data-foundation-labs-ai.html#mission">About</a></li>
+      <li><a href="data-foundation-labs-ai.html#services">Services</a></li>
+      <li><a href="data-foundation-labs-ai.html#engage">Engagement</a></li>
+      <li><a href="data-foundation-labs-ai.html#cases" class="active">Case Studies</a></li>
+      <li><a href="#audit" class="nav-cta">Get in Touch</a></li>
+    </ul>
+    <div class="hamburger" id="hamburger" onclick="toggleNav()">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="container">
+    <p class="hero-label">Case Studies · Retail &amp; E-commerce</p>
+    <h1>Retail data and AI,<br>turned into <span class="hl">protected margin</span></h1>
+    <p class="hero-sub">Seven example engagements showing how data engineering and AI turn scattered Shopify, Amazon and big-box retail data into decisions that protect margin.</p>
+    <div class="hero-actions">
+      <a href="#overview" class="btn-primary">
+        See the seven case studies
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+      <a href="#audit" class="btn-ghost">Start with a profit leak audit</a>
+    </div>
+    <div class="channels" aria-label="Channels covered">
+      <span class="channel">Shopify</span><span class="channel">Amazon</span><span class="channel">Walmart</span><span class="channel">Target</span><span class="channel">Costco</span>
+    </div>
+  </div>
+</section>
+
+<!-- HOW TO READ -->
+<section id="intro">
+  <div class="container">
+    <div class="intro-grid reveal">
+      <div>
+        <p class="s-label">How to read these case studies</p>
+        <h2 class="s-title">Problem, approach, architecture</h2>
+        <p class="s-sub">Each case study shows the problem, the approach and the architecture we use, so you can judge how we would tackle your business.</p>
+      </div>
+      <div>
+        <p class="s-label">Every engagement follows the same pattern</p>
+        <ol class="pattern">
+          <li>Connect the data you already have.</li>
+          <li>Model it into one trusted source of truth.</li>
+          <li>Put AI and automation on top, so answers and alerts arrive without anyone digging for them.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div id="overview" class="cases-grid reveal">
+      <div class="case-card" data-group="retail">
+        <div class="case-header">
+          <p class="case-industry">Retail · Home goods</p>
+          <h3>Unified Sales &amp; Profit Warehouse</h3>
+        </div>
+        <div class="case-body">
+          <p class="case-section-label">Challenge</p>
+          <p>Revenue, marketplace fees, ad spend and landed cost lived in separate systems. Month-end profit took six days and wasn't trusted at SKU level.</p>
+          <p class="case-section-label">Solution</p>
+          <p>Connected Shopify, Amazon, ad platforms and the COGS sheet into BigQuery, with dbt models and one contribution-margin formula per order line.</p>
+        </div>
+        <div class="case-impact">
+          <p class="case-section-label">Impact</p>
+          <p>True margin on all 340 SKUs, refreshed daily. 75 money-losing SKUs found and about $210K a year in margin recovered.</p>
+          <a class="case-link" href="#cs-1">Read the full case study →</a>
+        </div>
+      </div>
+      <div class="case-card" data-group="retail">
+        <div class="case-header">
+          <p class="case-industry">Retail · Supplements</p>
+          <h3>Ask-Your-Business AI Analyst</h3>
+        </div>
+        <div class="case-body">
+          <p class="case-section-label">Challenge</p>
+          <p>One analyst fielded 30+ ad-hoc questions a week. Most waited days, and many were never asked.</p>
+          <p class="case-section-label">Solution</p>
+          <p>A semantic layer of 40 metrics plus an AI agent in Slack that writes, runs and checks read-only SQL, and shows its work.</p>
+        </div>
+        <div class="case-impact">
+          <p class="case-section-label">Impact</p>
+          <p>Answers in under 5 minutes instead of about 3 days, 150+ questions a week, and 94% accuracy in acceptance testing.</p>
+          <a class="case-link" href="#cs-2">Read the full case study →</a>
+        </div>
+      </div>
+      <div class="case-card" data-group="retail">
+        <div class="case-header">
+          <p class="case-industry">Retail · Outdoor gear</p>
+          <h3>Demand Forecasting &amp; Inventory Planning</h3>
+        </div>
+        <div class="case-body">
+          <p class="case-section-label">Challenge</p>
+          <p>Reorders were planned from last year's sales. Amazon stockouts hurt search rank while slow movers tied up cash.</p>
+          <p class="case-section-label">Solution</p>
+          <p>Per SKU-channel forecasts with confidence ranges, combined with stock, inbound POs and lead times into a weekly reorder sheet.</p>
+        </div>
+        <div class="case-impact">
+          <p class="case-section-label">Impact</p>
+          <p>Stockout days cut from 410 to 180 a quarter while average inventory fell from $2.2M to $1.8M.</p>
+          <a class="case-link" href="#cs-3">Read the full case study →</a>
+        </div>
+      </div>
+      <div class="case-card" data-group="retail">
+        <div class="case-header">
+          <p class="case-industry">Retail · Cookware</p>
+          <h3>Margin-Aware Amazon Ad Optimization</h3>
+        </div>
+        <div class="case-body">
+          <p class="case-section-label">Challenge</p>
+          <p>A single ROAS target hid losses on thin-margin products and starved high-margin ones of budget.</p>
+          <p class="case-section-label">Solution</p>
+          <p>Break-even ACoS per SKU from real margin, four action groups, and an AI agent drafting bid changes for human approval.</p>
+        </div>
+        <div class="case-impact">
+          <p class="case-section-label">Impact</p>
+          <p>Ad spend down 19% with sales flat, and monthly profit after ads up from $96K to $131K.</p>
+          <a class="case-link" href="#cs-4">Read the full case study →</a>
+        </div>
+      </div>
+      <div class="case-card" data-group="retail">
+        <div class="case-header">
+          <p class="case-industry">Retail · Snacks (CPG)</p>
+          <h3>Walmart, Target &amp; Costco Supplier Analytics</h3>
+        </div>
+        <div class="case-body">
+          <p class="case-section-label">Challenge</p>
+          <p>Store-level data sat in retailer portals, so empty shelves and phantom inventory went unnoticed for weeks.</p>
+          <p class="case-section-label">Solution</p>
+          <p>Daily portal exports into Snowflake, expected-sales scoring per store and item, weekly field task lists and AI buyer briefs.</p>
+        </div>
+        <div class="case-impact">
+          <p class="case-section-label">Impact</p>
+          <p>Walmart in-stock rate up from 89% to 95%, with about $1.1M in recovered sales in the first year.</p>
+          <a class="case-link" href="#cs-5">Read the full case study →</a>
+        </div>
+      </div>
+      <div class="case-card" data-group="retail">
+        <div class="case-header">
+          <p class="case-industry">Retail · Apparel</p>
+          <h3>Customer &amp; Review Intelligence</h3>
+        </div>
+        <div class="case-body">
+          <p class="case-section-label">Challenge</p>
+          <p>Feedback arrived as free text in four channels. The product team acted on what was loudest, not what cost the most.</p>
+          <p class="case-section-label">Solution</p>
+          <p>LLM tagging of reviews, return notes and tickets, validated on 500 labels and joined to return and refund costs.</p>
+        </div>
+        <div class="case-impact">
+          <p class="case-section-label">Impact</p>
+          <p>Return rate down from 24% to 17%, avoiding about $640K a year in refund and reverse-logistics cost.</p>
+          <a class="case-link" href="#cs-6">Read the full case study →</a>
+        </div>
+      </div>
+      <div class="case-card" data-group="retail">
+        <div class="case-header">
+          <p class="case-industry">Retail · Pet products</p>
+          <h3>Anomaly Monitoring &amp; Automated Reporting</h3>
+        </div>
+        <div class="case-body">
+          <p class="case-section-label">Challenge</p>
+          <p>Hijacked Buy Boxes, suppressed listings and broken feeds were found by accident, sometimes a week late.</p>
+          <p class="case-section-label">Solution</p>
+          <p>Daily checks against seasonal expected ranges, ranked by dollars at risk, with an AI agent posting the likely cause to Slack.</p>
+        </div>
+        <div class="case-impact">
+          <p class="case-section-label">Impact</p>
+          <p>Problems detected in under 12 hours instead of 2–7 days, protecting about $85K in sales in six months.</p>
+          <a class="case-link" href="#cs-7">Read the full case study →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 1 ============ -->
+<section class="cs" id="cs-1">
+  <div class="container">
+    <div class="cs-head reveal">
+      <span class="cs-num">01</span>
+      <p class="s-label">Unified sales and profit warehouse</p>
+      <p class="cs-brand"><strong>Harbor &amp; Pine Home Goods</strong></p>
+      <p class="cs-lead">Learned that <strong>22% of its SKUs lost money</strong> once fees, returns and ads were counted, though every one looked profitable on revenue alone.</p>
+    </div>
+    <div class="cs-grid reveal">
+      <div class="cs-block"><h4>The client</h4><p>An $8M home goods brand selling on Shopify, Amazon and Target.com, with a team of 14 and no data hire.</p></div>
+      <div class="cs-block"><h4>The challenge</h4><p>Revenue lived in Shopify, Amazon fees and settlements in Seller Central, ad spend in four ad platforms, and landed cost in a spreadsheet the ops lead updated by hand. Month-end profit took six days to assemble and nobody trusted it at SKU level.</p></div>
+    </div>
+    <div class="cs-approach reveal">
+      <p class="cs-h">The approach</p>
+      <ol class="steps">
+        <li>Connected Shopify, Amazon SP-API settlement reports, Amazon Ads, Meta, Google Ads and the COGS sheet into <strong>BigQuery</strong> with managed connectors.</li>
+        <li>Built <strong>dbt models in three layers</strong>: raw copies, cleaned staging tables, and business marts.</li>
+        <li>Defined <strong>one contribution-margin formula</strong> per order line: revenue minus COGS, marketplace fees, fulfillment, returns and allocated ad spend.</li>
+        <li>Delivered a <strong>daily SKU-by-channel P&amp;L dashboard</strong> and a weekly email of the ten biggest margin movers.</li>
+      </ol>
+    </div>
+
+    <figure class="diagram reveal">
+      <div class="dg-head">
+        <figcaption class="dg-title">Five data sources become one trusted SKU-level profit view</figcaption>
+        <span class="dg-meta">Architecture · 5 sources · 3 warehouse layers · 2 outputs</span>
+      </div>
+      <div class="dg-scroll">
+        <svg viewBox="0 0 1000 440" width="1000" height="440" role="img" aria-labelledby="d1t" xmlns="http://www.w3.org/2000/svg">
+          <title id="d1t">Shopify, Amazon settlements, Amazon Ads, Meta and Google Ads, and the COGS sheet flow into BigQuery raw, staging and marts layers, which feed a daily P&amp;L dashboard and a weekly email.</title>
+          <text class="dg-k" x="120" y="26" text-anchor="middle">SOURCES</text>
+          <text class="dg-k" x="885" y="26" text-anchor="middle">OUTPUTS</text>
+
+          <rect class="dg-box" x="20" y="44"  width="200" height="60" rx="10"/>
+          <text class="dg-t" x="120" y="70"  text-anchor="middle">Shopify</text>
+          <text class="dg-s" x="120" y="89"  text-anchor="middle">Orders and revenue</text>
+          <rect class="dg-box" x="20" y="120" width="200" height="60" rx="10"/>
+          <text class="dg-t" x="120" y="146" text-anchor="middle">Amazon Seller Central</text>
+          <text class="dg-s" x="120" y="165" text-anchor="middle">Settlements via SP-API</text>
+          <rect class="dg-box" x="20" y="196" width="200" height="60" rx="10"/>
+          <text class="dg-t" x="120" y="222" text-anchor="middle">Amazon Ads</text>
+          <text class="dg-s" x="120" y="241" text-anchor="middle">Sponsored campaigns</text>
+          <rect class="dg-box" x="20" y="272" width="200" height="60" rx="10"/>
+          <text class="dg-t" x="120" y="298" text-anchor="middle">Meta and Google Ads</text>
+          <text class="dg-s" x="120" y="317" text-anchor="middle">Paid social and search</text>
+          <rect class="dg-box" x="20" y="348" width="200" height="60" rx="10"/>
+          <text class="dg-t" x="120" y="374" text-anchor="middle">COGS spreadsheet</text>
+          <text class="dg-s" x="120" y="393" text-anchor="middle">Landed cost per SKU</text>
+
+          <path class="dg-line" d="M220 74 H250 M220 150 H250 M220 226 H250 M220 302 H250 M220 378 H250 M250 74 V378"/>
+          <path class="dg-line" d="M250 226 H288" marker-end="url(#arw)"/>
+
+          <rect class="dg-group" x="270" y="40" width="480" height="372" rx="14"/>
+          <text class="dg-k" x="510" y="70" text-anchor="middle">WAREHOUSE · BIGQUERY + DBT</text>
+          <text class="dg-s" x="510" y="94" text-anchor="middle">Managed connectors (Fivetran or Airbyte) land every source daily</text>
+
+          <rect class="dg-box" x="290" y="150" width="136" height="152" rx="10"/>
+          <text class="dg-k" x="358" y="184" text-anchor="middle">LAYER 1</text>
+          <text class="dg-t" x="358" y="212" text-anchor="middle">Raw</text>
+          <text class="dg-s" x="358" y="240" text-anchor="middle">Exact copy of</text>
+          <text class="dg-s" x="358" y="258" text-anchor="middle">every source</text>
+          <rect class="dg-box" x="446" y="150" width="136" height="152" rx="10"/>
+          <text class="dg-k" x="514" y="184" text-anchor="middle">LAYER 2</text>
+          <text class="dg-t" x="514" y="212" text-anchor="middle">Staging</text>
+          <text class="dg-s" x="514" y="240" text-anchor="middle">Cleaned, typed,</text>
+          <text class="dg-s" x="514" y="258" text-anchor="middle">deduplicated</text>
+          <rect class="dg-hi" x="602" y="150" width="128" height="152" rx="10"/>
+          <text class="dg-k" x="666" y="184" text-anchor="middle">LAYER 3</text>
+          <text class="dg-t" x="666" y="212" text-anchor="middle">Marts</text>
+          <text class="dg-s" x="666" y="240" text-anchor="middle">One margin</text>
+          <text class="dg-s" x="666" y="258" text-anchor="middle">model</text>
+          <path class="dg-line" d="M426 226 H444" marker-end="url(#arw)"/>
+          <path class="dg-line" d="M582 226 H600" marker-end="url(#arw)"/>
+
+          <path class="dg-dash" d="M666 302 V322"/>
+          <rect class="dg-solid" x="290" y="322" width="440" height="70" rx="10"/>
+          <text class="dg-ti" x="510" y="350" text-anchor="middle">Contribution margin per order line</text>
+          <text class="dg-si" x="510" y="373" text-anchor="middle">revenue − COGS − fees − fulfillment − returns − ad spend</text>
+
+          <path class="dg-line" d="M730 226 H765 V175 H788" marker-end="url(#arw)"/>
+          <path class="dg-line" d="M765 226 V283 H788" marker-end="url(#arw)"/>
+
+          <rect class="dg-hi" x="790" y="130" width="190" height="90" rx="10"/>
+          <text class="dg-t" x="885" y="164" text-anchor="middle">Daily P&amp;L dashboard</text>
+          <text class="dg-s" x="885" y="186" text-anchor="middle">SKU by channel</text>
+          <text class="dg-s" x="885" y="204" text-anchor="middle">in Sigma Computing</text>
+          <rect class="dg-hi" x="790" y="238" width="190" height="90" rx="10"/>
+          <text class="dg-t" x="885" y="272" text-anchor="middle">Weekly email</text>
+          <text class="dg-s" x="885" y="294" text-anchor="middle">Top 10 margin movers</text>
+          <text class="dg-s" x="885" y="312" text-anchor="middle">sent automatically</text>
+        </svg>
+      </div>
+      <p class="dg-hint">Scroll sideways to see the full diagram →</p>
+      <p class="dg-note">Every source lands raw, is cleaned once, and feeds one margin model that every report reads from.</p>
+    </figure>
+
+    <div class="cs-bottom reveal">
+      <div>
+        <p class="cs-h">Outcomes</p>
+        <div class="table-wrap">
+          <table class="outcomes">
+            <thead><tr><th>Measure</th><th>Before</th><th>After</th></tr></thead>
+            <tbody>
+              <tr><td>Time to monthly P&amp;L</td><td>6 days</td><td>Refreshed daily</td></tr>
+              <tr><td>SKUs with known true margin</td><td>0</td><td>All 340</td></tr>
+              <tr><td>Money-losing SKUs identified</td><td>Unknown</td><td>75 (22%)</td></tr>
+              <tr><td>Annual margin recovered by repricing or delisting</td><td>—</td><td>About $210K</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="side">
+        <div class="cs-block">
+          <h4>Stack</h4>
+          <div class="svc-stack"><span class="svc-tag">Airbyte</span><span class="svc-tag">BigQuery</span><span class="svc-tag">dbt</span><span class="svc-tag">Sigma Computing</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section class="cs" id="cs-2">
+  <div class="container">
+    <div class="cs-head reveal">
+      <span class="cs-num">02</span>
+      <p class="s-label">Ask-your-business AI analyst</p>
+      <p class="cs-brand"><strong>Lumen Botanicals</strong></p>
+      <p class="cs-lead">Cut the wait for ad-hoc business answers <strong>from about three days to under five minutes</strong> by putting an AI agent on top of its warehouse.</p>
+    </div>
+    <div class="cs-grid reveal">
+      <div class="cs-block"><h4>The client</h4><p>A $12M supplements brand on Amazon and Shopify with a warehouse already in place, but one analyst serving the whole company.</p></div>
+      <div class="cs-block"><h4>The challenge</h4><p>The founder, marketing lead and ops lead sent the analyst 30+ questions a week: “Which bundles have the best repeat rate?”, “What did the price test do to Amazon conversion?” Most waited days, and many were never asked.</p></div>
+    </div>
+    <div class="cs-approach reveal">
+      <p class="cs-h">The approach</p>
+      <ol class="steps">
+        <li>Wrote a <strong>semantic layer</strong>: plain-English definitions of 40 core metrics (net revenue, contribution margin, repeat rate, TACoS) mapped to exact SQL.</li>
+        <li>Built an <strong>agent</strong> that reads the question, picks the metrics, writes SQL, runs it read-only, checks the result for sanity, and retries if the query fails.</li>
+        <li>Every answer <strong>shows the query and the metric definitions</strong> used, so the analyst can audit it in seconds.</li>
+        <li>Deployed in <strong>Slack</strong>, with usage logs reviewed weekly to add missing metrics.</li>
+      </ol>
+    </div>
+
+    <figure class="diagram reveal">
+      <div class="dg-head">
+        <figcaption class="dg-title">The agent checks its own work before it answers</figcaption>
+        <span class="dg-meta">Agent loop · 4 steps · 1 check · 1 retry path</span>
+      </div>
+      <div class="dg-scroll">
+        <svg viewBox="0 0 1000 370" width="1000" height="370" role="img" aria-labelledby="d2t" xmlns="http://www.w3.org/2000/svg">
+          <title id="d2t">A question from Slack goes through four agent steps: understand the question, pick metrics, write SQL, run read-only. A check sends failed or implausible results back to the SQL step; passing results become an auditable answer.</title>
+
+          <path class="dg-dash" d="M905 90 V44 H580 V91" marker-end="url(#arw)"/>
+          <text class="dg-s" x="742" y="34" text-anchor="middle">Fails or looks wrong → fix the SQL and retry</text>
+
+          <rect class="dg-box" x="20" y="95" width="120" height="90" rx="45"/>
+          <text class="dg-k" x="80" y="128" text-anchor="middle">SLACK</text>
+          <text class="dg-t" x="80" y="150" text-anchor="middle">A question</text>
+          <text class="dg-s" x="80" y="168" text-anchor="middle">in plain English</text>
+
+          <rect class="dg-box" x="170" y="95" width="140" height="90" rx="10"/>
+          <text class="dg-k" x="240" y="124" text-anchor="middle">STEP 1</text>
+          <text class="dg-t" x="240" y="148" text-anchor="middle">Understand</text>
+          <text class="dg-s" x="240" y="168" text-anchor="middle">the question</text>
+          <rect class="dg-box" x="340" y="95" width="140" height="90" rx="10"/>
+          <text class="dg-k" x="410" y="124" text-anchor="middle">STEP 2</text>
+          <text class="dg-t" x="410" y="148" text-anchor="middle">Pick metrics</text>
+          <text class="dg-s" x="410" y="168" text-anchor="middle">from definitions</text>
+          <rect class="dg-box" x="510" y="95" width="140" height="90" rx="10"/>
+          <text class="dg-k" x="580" y="124" text-anchor="middle">STEP 3</text>
+          <text class="dg-t" x="580" y="148" text-anchor="middle">Write SQL</text>
+          <text class="dg-s" x="580" y="168" text-anchor="middle">for the warehouse</text>
+          <rect class="dg-box" x="680" y="95" width="140" height="90" rx="10"/>
+          <text class="dg-k" x="750" y="124" text-anchor="middle">STEP 4</text>
+          <text class="dg-t" x="750" y="148" text-anchor="middle">Run read-only</text>
+          <text class="dg-s" x="750" y="168" text-anchor="middle">on Snowflake</text>
+
+          <path class="dg-line" d="M140 140 H168" marker-end="url(#arw)"/>
+          <path class="dg-line" d="M310 140 H338" marker-end="url(#arw)"/>
+          <path class="dg-line" d="M480 140 H508" marker-end="url(#arw)"/>
+          <path class="dg-line" d="M650 140 H678" marker-end="url(#arw)"/>
+          <path class="dg-line" d="M820 140 H828" marker-end="url(#arw)"/>
+
+          <polygon class="dg-hi" points="830,140 905,90 980,140 905,190"/>
+          <text class="dg-t" x="905" y="138" text-anchor="middle">Check</text>
+          <text class="dg-s" x="905" y="156" text-anchor="middle">plausible?</text>
+
+          <path class="dg-line" d="M905 190 V248" marker-end="url(#arw)"/>
+          <text class="dg-s" x="915" y="224">Passes</text>
+
+          <rect class="dg-solid" x="790" y="250" width="190" height="96" rx="10"/>
+          <text class="dg-ki" x="885" y="274" text-anchor="middle">ANSWER</text>
+          <text class="dg-ti" x="885" y="298" text-anchor="middle">Result + SQL</text>
+          <text class="dg-si" x="885" y="318" text-anchor="middle">+ metric definitions,</text>
+          <text class="dg-si" x="885" y="336" text-anchor="middle">auditable in seconds</text>
+
+          <rect class="dg-group" x="340" y="250" width="310" height="96" rx="10"/>
+          <text class="dg-k" x="495" y="278" text-anchor="middle">SEMANTIC LAYER</text>
+          <text class="dg-t" x="495" y="302" text-anchor="middle">40 plain-English metrics</text>
+          <text class="dg-s" x="495" y="324" text-anchor="middle">net revenue, margin, repeat rate, TACoS</text>
+          <path class="dg-dash" d="M410 250 V189" marker-end="url(#arw)"/>
+          <path class="dg-dash" d="M580 250 V189" marker-end="url(#arw)"/>
+        </svg>
+      </div>
+      <p class="dg-hint">Scroll sideways to see the full diagram →</p>
+      <p class="dg-note">A failed or implausible query loops back for a fix; only a checked result reaches the person who asked.</p>
+    </figure>
+
+    <div class="cs-bottom reveal">
+      <div>
+        <p class="cs-h">Outcomes</p>
+        <div class="table-wrap">
+          <table class="outcomes">
+            <thead><tr><th>Measure</th><th>Before</th><th>After</th></tr></thead>
+            <tbody>
+              <tr><td>Typical time to answer</td><td>About 3 days</td><td>Under 5 minutes</td></tr>
+              <tr><td>Questions answered per week</td><td>About 30</td><td>150+</td></tr>
+              <tr><td>Analyst time on routine pulls</td><td>About 60%</td><td>About 15%</td></tr>
+              <tr><td>Answers matching analyst-checked results</td><td>—</td><td>94% in acceptance testing</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="side">
+        <div class="cs-block">
+          <h4>Stack</h4>
+          <div class="svc-stack"><span class="svc-tag">Snowflake</span><span class="svc-tag">dbt semantic layer</span><span class="svc-tag">LLM with tool calling</span><span class="svc-tag">Slack bot</span><span class="svc-tag">Query logging</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section class="cs" id="cs-3">
+  <div class="container">
+    <div class="cs-head reveal">
+      <span class="cs-num">03</span>
+      <p class="s-label">Demand forecasting and inventory planning</p>
+      <p class="cs-brand"><strong>Trailmark Outdoor</strong></p>
+      <p class="cs-lead">Cut stockouts on its top 50 SKUs <strong>by more than half while carrying 18% less inventory</strong>, by replacing gut-feel reorders with a weekly forecast.</p>
+    </div>
+    <div class="cs-grid reveal">
+      <div class="cs-block"><h4>The client</h4><p>A $15M outdoor gear brand selling on Amazon (FBA), its own Shopify store, and seasonal programs at Costco and Walmart.</p></div>
+      <div class="cs-block"><h4>The challenge</h4><p>Reorders were planned in a spreadsheet from last year's sales. Amazon stockouts cost the brand its search rank every summer, while slow movers tied up cash in a 3PL. A late Costco shipment once triggered chargebacks.</p></div>
+    </div>
+    <div class="cs-approach reveal">
+      <p class="cs-h">The approach</p>
+      <ol class="steps">
+        <li>Unified <strong>two years of daily sales</strong> by SKU and channel, plus promotions, price changes and stockout days (so lost sales weren't read as low demand).</li>
+        <li>Trained a <strong>forecasting model per SKU-channel</strong> with seasonality, promotions and retailer program dates as inputs, with a confidence range, not a single number.</li>
+        <li>Combined the forecast with on-hand stock, inbound POs and supplier lead times to compute <strong>weeks of supply and a reorder point</strong>.</li>
+        <li>Delivered a <strong>weekly reorder sheet</strong> the planner approves, plus alerts when any SKU drops below four weeks of cover.</li>
+      </ol>
+    </div>
+
+    <figure class="diagram reveal">
+      <div class="dg-head">
+        <figcaption class="dg-title">Every reorder starts from a forecast range and real stock levels</figcaption>
+        <span class="dg-meta">Planning flow · 3 inputs to approved purchase order</span>
+      </div>
+      <div class="dg-scroll">
+        <svg viewBox="0 0 1000 380" width="1000" height="380" role="img" aria-labelledby="d3t" xmlns="http://www.w3.org/2000/svg">
+          <title id="d3t">A demand forecast range, on-hand and inbound stock, and supplier lead times feed a weeks-of-supply calculation, which produces a weekly reorder sheet that a planner approves before a purchase order goes out. SKUs under four weeks of cover trigger an alert.</title>
+          <text class="dg-k" x="125" y="26" text-anchor="middle">INPUTS</text>
+
+          <rect class="dg-box" x="20" y="40"  width="210" height="76" rx="10"/>
+          <text class="dg-k" x="125" y="66"  text-anchor="middle">FORECAST</text>
+          <text class="dg-t" x="125" y="86"  text-anchor="middle">Demand range</text>
+          <text class="dg-s" x="125" y="105" text-anchor="middle">per SKU and channel</text>
+          <rect class="dg-box" x="20" y="140" width="210" height="76" rx="10"/>
+          <text class="dg-k" x="125" y="166" text-anchor="middle">STOCK</text>
+          <text class="dg-t" x="125" y="186" text-anchor="middle">On hand + inbound</text>
+          <text class="dg-s" x="125" y="205" text-anchor="middle">open purchase orders</text>
+          <rect class="dg-box" x="20" y="240" width="210" height="76" rx="10"/>
+          <text class="dg-k" x="125" y="266" text-anchor="middle">SUPPLIERS</text>
+          <text class="dg-t" x="125" y="286" text-anchor="middle">Lead times</text>
+          <text class="dg-s" x="125" y="305" text-anchor="middle">per supplier and SKU</text>
+
+          <path class="dg-line" d="M230 78 H255 M230 178 H255 M230 278 H255 M255 78 V278"/>
+          <path class="dg-line" d="M255 178 H283" marker-end="url(#arw)"/>
+
+          <rect class="dg-box" x="285" y="128" width="190" height="100" rx="10"/>
+          <text class="dg-k" x="380" y="158" text-anchor="middle">CALCULATE</text>
+          <text class="dg-t" x="380" y="182" text-anchor="middle">Weeks of supply</text>
+          <text class="dg-s" x="380" y="202" text-anchor="middle">and reorder point</text>
+
+          <rect class="dg-box" x="505" y="128" width="160" height="100" rx="10"/>
+          <text class="dg-k" x="585" y="158" text-anchor="middle">WEEKLY</text>
+          <text class="dg-t" x="585" y="182" text-anchor="middle">Reorder sheet</text>
+          <text class="dg-s" x="585" y="202" text-anchor="middle">proposed quantities</text>
+
+          <rect class="dg-hi" x="695" y="128" width="140" height="100" rx="10"/>
+          <text class="dg-k" x="765" y="158" text-anchor="middle">PERSON</text>
+          <text class="dg-t" x="765" y="182" text-anchor="middle">Planner</text>
+          <text class="dg-s" x="765" y="202" text-anchor="middle">reviews, approves</text>
+
+          <rect class="dg-solid" x="865" y="128" width="115" height="100" rx="10"/>
+          <text class="dg-ki" x="922" y="158" text-anchor="middle">OUTPUT</text>
+          <text class="dg-ti" x="922" y="182" text-anchor="middle">Purchase</text>
+          <text class="dg-ti" x="922" y="202" text-anchor="middle">order</text>
+
+          <path class="dg-line" d="M475 178 H503" marker-end="url(#arw)"/>
+          <path class="dg-line" d="M665 178 H693" marker-end="url(#arw)"/>
+          <path class="dg-line" d="M835 178 H863" marker-end="url(#arw)"/>
+
+          <path class="dg-dash" d="M380 228 V278" marker-end="url(#arw)"/>
+          <rect class="dg-group" x="285" y="280" width="380" height="76" rx="10"/>
+          <text class="dg-k" x="475" y="304" text-anchor="middle">ALERT</text>
+          <text class="dg-t" x="475" y="326" text-anchor="middle">Any SKU under four weeks of cover</text>
+          <text class="dg-s" x="475" y="345" text-anchor="middle">flagged to the planner straight away</text>
+          <path class="dg-dash" d="M665 318 H765 V232" marker-end="url(#arw)"/>
+        </svg>
+      </div>
+      <p class="dg-hint">Scroll sideways to see the full diagram →</p>
+      <p class="dg-note">The model proposes and the planner decides: no purchase order goes out without a person's sign-off.</p>
+    </figure>
+
+    <div class="cs-bottom reveal">
+      <div>
+        <p class="cs-h">Outcomes</p>
+        <div class="table-wrap">
+          <table class="outcomes">
+            <thead><tr><th>Measure</th><th>Before</th><th>After</th></tr></thead>
+            <tbody>
+              <tr><td>Stockout days, top 50 SKUs per quarter</td><td>410</td><td>180</td></tr>
+              <tr><td>Average inventory value</td><td>$2.2M</td><td>$1.8M</td></tr>
+              <tr><td>Forecast error (weighted MAPE)</td><td>About 38%</td><td>About 21%</td></tr>
+              <tr><td>Planner time per reorder cycle</td><td>2 days</td><td>2 hours</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="side">
+        <div class="cs-block">
+          <h4>Stack</h4>
+          <div class="svc-stack"><span class="svc-tag">BigQuery</span><span class="svc-tag">dbt</span><span class="svc-tag">Python forecasting</span><span class="svc-tag">Gradient-boosted models</span><span class="svc-tag">Google Sheets output</span><span class="svc-tag">Scheduled jobs</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section class="cs" id="cs-4">
+  <div class="container">
+    <div class="cs-head reveal">
+      <span class="cs-num">04</span>
+      <p class="s-label">Margin-aware ad optimization</p>
+      <p class="cs-brand"><strong>Kinfolk Kitchen</strong></p>
+      <p class="cs-lead">Kept revenue flat while <strong>cutting Amazon ad spend by 19%</strong>, by judging every campaign on profit after ads instead of ROAS alone.</p>
+    </div>
+    <div class="cs-grid reveal">
+      <div class="cs-block"><h4>The client</h4><p>A $9M cookware brand that makes 80% of its sales on Amazon and spends about $110K a month on Sponsored Products and Sponsored Brands.</p></div>
+      <div class="cs-block"><h4>The challenge</h4><p>The PPC agency optimized to a single ROAS target across all products. A 4x ROAS looked great on a $25 spatula with thin margin but hid losses, while high-margin Dutch ovens were starved of budget. Bids also kept running on products about to stock out.</p></div>
+    </div>
+    <div class="cs-approach reveal">
+      <p class="cs-h">The approach</p>
+      <ol class="steps">
+        <li>Joined <strong>Amazon Ads data</strong> with the SKU-level margin model and live inventory in the warehouse.</li>
+        <li>Computed a <strong>break-even ACoS for every SKU</strong> from its real contribution margin, and profit after ads per campaign.</li>
+        <li>Sorted every product into <strong>four action groups</strong> by margin and ad efficiency.</li>
+        <li>Built an <strong>AI agent</strong> that drafts weekly bid and budget changes, flags wasted search terms, and pauses ads when stock falls under two weeks. A person approves every change before it goes live.</li>
+      </ol>
+    </div>
+
+    <figure class="diagram reveal">
+      <div class="dg-head">
+        <figcaption class="dg-title">Budget follows profit: every product lands in one of four action groups</figcaption>
+        <span class="dg-meta">2×2 · Margin against ad efficiency · 4 action groups</span>
+      </div>
+      <div class="dg-scroll">
+        <svg viewBox="0 0 1000 560" width="1000" height="560" role="img" aria-labelledby="d4t" xmlns="http://www.w3.org/2000/svg">
+          <title id="d4t">A two-by-two grid with contribution margin on the vertical axis and ad efficiency on the horizontal axis. Thin margin and inefficient ads: cut. High margin and inefficient ads: fix. Thin margin and efficient ads: protect. High margin and efficient ads: scale. Budget moves from cut toward scale.</title>
+
+          <!-- axes -->
+          <path class="dg-axis" d="M140 470 V34" marker-end="url(#arw-ghost)"/>
+          <path class="dg-axis" d="M150 480 H936" marker-end="url(#arw-ghost)"/>
+          <text class="dg-k" x="0" y="0" text-anchor="middle" transform="translate(100 250) rotate(-90)">CONTRIBUTION MARGIN</text>
+          <text class="dg-s" x="128" y="64"  text-anchor="end">High</text>
+          <text class="dg-s" x="128" y="462" text-anchor="end">Low</text>
+          <text class="dg-s" x="156" y="502">Low</text>
+          <text class="dg-s" x="924" y="502" text-anchor="end">High</text>
+          <text class="dg-k" x="540" y="534" text-anchor="middle">AD EFFICIENCY (PROFIT PER AD DOLLAR)</text>
+
+          <!-- quadrants -->
+          <rect class="dg-box" x="156" y="36"  width="378" height="208" rx="12"/>
+          <rect class="dg-hi"  x="546" y="36"  width="378" height="208" rx="12"/>
+          <rect class="dg-box" x="156" y="256" width="378" height="208" rx="12"/>
+          <rect class="dg-box" x="546" y="256" width="378" height="208" rx="12"/>
+
+          <!-- TL: Fix -->
+          <text class="dg-k"   x="180" y="72">HIGH MARGIN · INEFFICIENT ADS</text>
+          <text class="dg-big" x="180" y="108">Fix</text>
+          <text class="dg-s"   x="180" y="136">Restructure campaigns and tighten</text>
+          <text class="dg-s"   x="180" y="156">targeting; keep these products funded</text>
+          <!-- TR: Scale -->
+          <text class="dg-k"   x="570" y="72">HIGH MARGIN · EFFICIENT ADS</text>
+          <text class="dg-big" x="570" y="108">Scale</text>
+          <text class="dg-s"   x="570" y="136">Raise budget and bids, up to</text>
+          <text class="dg-s"   x="570" y="156">each SKU's break-even ACoS</text>
+          <!-- BL: Cut -->
+          <text class="dg-k"   x="180" y="292">THIN MARGIN · INEFFICIENT ADS</text>
+          <text class="dg-big" x="180" y="328">Cut</text>
+          <text class="dg-s"   x="180" y="356">Pause ads, then reprice</text>
+          <text class="dg-s"   x="180" y="376">or delist the product</text>
+          <!-- BR: Protect (bottom-right aligned to keep clear of the arrow) -->
+          <text class="dg-k"   x="900" y="372" text-anchor="end">THIN MARGIN · EFFICIENT ADS</text>
+          <text class="dg-big" x="900" y="408" text-anchor="end">Protect</text>
+          <text class="dg-s"   x="900" y="432" text-anchor="end">Hold bids under break-even ACoS;</text>
+          <text class="dg-s"   x="900" y="451" text-anchor="end">don't chase volume at a loss</text>
+
+          <!-- budget flow -->
+          <path class="dg-flow" d="M455 410 Q520 300 720 205" marker-end="url(#arw-cyan)"/>
+          <text class="dg-k" x="604" y="300" style="fill:#00c9e4">BUDGET MOVES</text>
+        </svg>
+      </div>
+      <p class="dg-hint">Scroll sideways to see the full diagram →</p>
+      <p class="dg-note">Budget moves from the bottom-left toward the top-right, so spend follows profit instead of a single ROAS target.</p>
+    </figure>
+
+    <div class="cs-bottom reveal">
+      <div>
+        <p class="cs-h">Outcomes</p>
+        <div class="table-wrap">
+          <table class="outcomes">
+            <thead><tr><th>Measure</th><th>Before</th><th>After</th></tr></thead>
+            <tbody>
+              <tr><td>Monthly ad spend</td><td>$110K</td><td>$89K</td></tr>
+              <tr><td>Monthly Amazon sales</td><td>$600K</td><td>$598K</td></tr>
+              <tr><td>Profit after ads, monthly</td><td>$96K</td><td>$131K</td></tr>
+              <tr><td>Ad spend on products near stockout</td><td>About $8K a month</td><td>Near zero</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="side">
+        <div class="cs-block">
+          <h4>Stack</h4>
+          <div class="svc-stack"><span class="svc-tag">Amazon Ads API</span><span class="svc-tag">SP-API inventory reports</span><span class="svc-tag">Snowflake</span><span class="svc-tag">dbt</span><span class="svc-tag">LLM agent with approval step</span><span class="svc-tag">Slack</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 5 ============ -->
+<section class="cs" id="cs-5">
+  <div class="container">
+    <div class="cs-head reveal">
+      <span class="cs-num">05</span>
+      <p class="s-label">Retail supplier analytics (Walmart, Target, Costco)</p>
+      <p class="cs-brand"><strong>Brightwell Snacks</strong></p>
+      <p class="cs-lead">Raised its Walmart in-stock rate <strong>from 89% to 95%</strong> by finding problem stores weekly instead of hearing about them from the buyer.</p>
+    </div>
+    <div class="cs-grid reveal">
+      <div class="cs-block"><h4>The client</h4><p>A $25M snack brand in about 3,100 Walmart stores and 1,200 Target stores, plus a rotating Costco roadshow program.</p></div>
+      <div class="cs-block"><h4>The challenge</h4><p>Store-level sales and inventory sat in retailer portals (Walmart Luminate, Target's partner portal) and were pulled by hand into giant spreadsheets. The sales team only saw chain-wide totals, so empty shelves and “phantom inventory” (the system says stock is there, the shelf is empty) went unnoticed for weeks.</p></div>
+    </div>
+    <div class="cs-approach reveal">
+      <p class="cs-h">The approach</p>
+      <ol class="steps">
+        <li>Automated <strong>daily exports</strong> of store-by-item POS, on-hand and on-order data from each retailer into the warehouse.</li>
+        <li>Modeled <strong>expected sales per store per item</strong> from its own history, then flagged stores selling far below expectation while showing stock on hand.</li>
+        <li>Ranked flagged stores by lost sales and turned them into a <strong>weekly task list</strong> for the field merchandising team.</li>
+        <li>Added an <strong>AI-written buyer brief</strong> before each line review: velocity versus category, top and bottom regions, and fixes already made.</li>
+      </ol>
+    </div>
+
+    <figure class="diagram reveal">
+      <div class="dg-head">
+        <figcaption class="dg-title">Store-level flags reach the field team every week, before the buyer asks</figcaption>
+        <span class="dg-meta">Supplier analytics flow · 3 retailer feeds · 2 outputs</span>
+      </div>
+      <div class="dg-scroll">
+        <svg viewBox="0 0 1000 340" width="1000" height="340" role="img" aria-labelledby="d5t" xmlns="http://www.w3.org/2000/svg">
+          <title id="d5t">Walmart Luminate, Target partner portal and Costco roadshow data load daily into Snowflake and dbt. A model compares each store's actual sales with expected sales and flags low sales with stock on hand, producing a weekly store task list and an AI buyer brief.</title>
+          <text class="dg-k" x="120" y="26" text-anchor="middle">RETAILER FEEDS</text>
+          <text class="dg-k" x="850" y="26" text-anchor="middle">OUTPUTS</text>
+
+          <rect class="dg-box" x="20" y="40"  width="200" height="76" rx="10"/>
+          <text class="dg-k" x="120" y="66"  text-anchor="middle">WALMART</text>
+          <text class="dg-t" x="120" y="86"  text-anchor="middle">Luminate</text>
+          <text class="dg-s" x="120" y="105" text-anchor="middle">store × item POS, on hand</text>
+          <rect class="dg-box" x="20" y="140" width="200" height="76" rx="10"/>
+          <text class="dg-k" x="120" y="166" text-anchor="middle">TARGET</text>
+          <text class="dg-t" x="120" y="186" text-anchor="middle">Partner portal</text>
+          <text class="dg-s" x="120" y="205" text-anchor="middle">store × item POS, on hand</text>
+          <rect class="dg-box" x="20" y="240" width="200" height="76" rx="10"/>
+          <text class="dg-k" x="120" y="266" text-anchor="middle">COSTCO</text>
+          <text class="dg-t" x="120" y="286" text-anchor="middle">Roadshow program</text>
+          <text class="dg-s" x="120" y="305" text-anchor="middle">sales and on-order</text>
+
+          <path class="dg-line" d="M220 78 H245 M220 178 H245 M220 278 H245 M245 78 V278"/>
+          <path class="dg-line" d="M245 178 H268" marker-end="url(#arw)"/>
+
+          <rect class="dg-box" x="270" y="128" width="160" height="100" rx="10"/>
+          <text class="dg-k" x="350" y="158" text-anchor="middle">DAILY LOAD</text>
+          <text class="dg-t" x="350" y="182" text-anchor="middle">Snowflake + dbt</text>
+          <text class="dg-s" x="350" y="202" text-anchor="middle">one store-item table</text>
+
+          <path class="dg-line" d="M430 178 H458" marker-end="url(#arw)"/>
+
+          <rect class="dg-hi" x="460" y="128" width="200" height="100" rx="10"/>
+          <text class="dg-k" x="560" y="158" text-anchor="middle">SCORE EVERY STORE</text>
+          <text class="dg-t" x="560" y="182" text-anchor="middle">Expected vs actual</text>
+          <text class="dg-s" x="560" y="202" text-anchor="middle">low sales + stock on hand</text>
+
+          <path class="dg-line" d="M660 178 H690 V108 H718" marker-end="url(#arw)"/>
+          <path class="dg-line" d="M690 178 V248 H718" marker-end="url(#arw)"/>
+
+          <rect class="dg-solid" x="720" y="60" width="260" height="96" rx="10"/>
+          <text class="dg-ki" x="850" y="88"  text-anchor="middle">WEEKLY · FIELD TEAM</text>
+          <text class="dg-ti" x="850" y="112" text-anchor="middle">Store task list</text>
+          <text class="dg-si" x="850" y="134" text-anchor="middle">ranked by lost sales</text>
+          <rect class="dg-hi" x="720" y="200" width="260" height="96" rx="10"/>
+          <text class="dg-k" x="850" y="228" text-anchor="middle">BEFORE EACH LINE REVIEW</text>
+          <text class="dg-t" x="850" y="252" text-anchor="middle">AI buyer brief</text>
+          <text class="dg-s" x="850" y="274" text-anchor="middle">velocity, regions, fixes made</text>
+        </svg>
+      </div>
+      <p class="dg-hint">Scroll sideways to see the full diagram →</p>
+      <p class="dg-note">One model compares every store with its own expected sales, so a quiet shelf stands out even when chain totals look fine.</p>
+    </figure>
+
+    <div class="cs-bottom reveal">
+      <div>
+        <p class="cs-h">Outcomes</p>
+        <div class="table-wrap">
+          <table class="outcomes">
+            <thead><tr><th>Measure</th><th>Before</th><th>After</th></tr></thead>
+            <tbody>
+              <tr><td>Walmart in-stock rate</td><td>89%</td><td>95%</td></tr>
+              <tr><td>Phantom-inventory stores found per week</td><td>Rarely spotted</td><td>120–180</td></tr>
+              <tr><td>Recovered sales, first year</td><td>—</td><td>About $1.1M</td></tr>
+              <tr><td>Prep time for a buyer meeting</td><td>3 days</td><td>Half a day</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="side">
+        <div class="cs-block">
+          <h4>Stack</h4>
+          <div class="svc-stack"><span class="svc-tag">Retailer portal exports</span><span class="svc-tag">Snowflake</span><span class="svc-tag">dbt</span><span class="svc-tag">Python anomaly scoring</span><span class="svc-tag">Power BI</span><span class="svc-tag">LLM for briefs</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 6 ============ -->
+<section class="cs" id="cs-6">
+  <div class="container">
+    <div class="cs-head reveal">
+      <span class="cs-num">06</span>
+      <p class="s-label">Customer and review intelligence</p>
+      <p class="cs-brand"><strong>Northloom Apparel</strong></p>
+      <p class="cs-lead">Cut its return rate <strong>from 24% to 17%</strong> by using AI to read 60,000 reviews, return reasons and support tickets, and rank product fixes by what they cost.</p>
+    </div>
+    <div class="cs-grid reveal">
+      <div class="cs-block"><h4>The client</h4><p>An $18M women's apparel brand on Shopify and Amazon, where returns were the single biggest drag on margin.</p></div>
+      <div class="cs-block"><h4>The challenge</h4><p>Customer feedback arrived through four channels in free text. The product team read a few reviews each month and acted on whatever was loudest, not on what cost the most.</p></div>
+    </div>
+    <div class="cs-approach reveal">
+      <p class="cs-h">The approach</p>
+      <ol class="steps">
+        <li>Collected Amazon and Shopify reviews, return-reason notes and Gorgias support tickets into the warehouse, <strong>linked to SKU, size and color</strong>.</li>
+        <li>Used an <strong>LLM to tag each comment</strong> with themes (“runs small in hips”, “fabric pills after washing”, “color differs from photo”) and sentiment, checked against 500 hand-labeled examples.</li>
+        <li>Joined themes to return rates and refund dollars to <strong>put a cost on each issue</strong>.</li>
+        <li>Delivered a <strong>monthly issue report</strong> with the top ten fixable problems, example quotes, and the cost of leaving each one alone.</li>
+      </ol>
+    </div>
+
+    <figure class="diagram reveal">
+      <div class="dg-head">
+        <figcaption class="dg-title">Every comment is tagged, costed and ranked, so fixes target the biggest losses</figcaption>
+        <span class="dg-meta">Review intelligence flow · 4 feedback sources to 1 ranked report</span>
+      </div>
+      <div class="dg-scroll">
+        <svg viewBox="0 0 1000 380" width="1000" height="380" role="img" aria-labelledby="d6t" xmlns="http://www.w3.org/2000/svg">
+          <title id="d6t">Amazon reviews, Shopify reviews, return-reason notes and Gorgias tickets are tagged by an LLM with themes and sentiment, joined to return rates and refund dollars, and ranked into a monthly report of the top ten fixable issues.</title>
+          <text class="dg-k" x="120" y="26" text-anchor="middle">FEEDBACK SOURCES</text>
+
+          <rect class="dg-box" x="20" y="40"  width="200" height="64" rx="10"/>
+          <text class="dg-t" x="120" y="68"  text-anchor="middle">Amazon reviews</text>
+          <text class="dg-s" x="120" y="88"  text-anchor="middle">linked to SKU</text>
+          <rect class="dg-box" x="20" y="124" width="200" height="64" rx="10"/>
+          <text class="dg-t" x="120" y="152" text-anchor="middle">Shopify reviews</text>
+          <text class="dg-s" x="120" y="172" text-anchor="middle">with size and color</text>
+          <rect class="dg-box" x="20" y="208" width="200" height="64" rx="10"/>
+          <text class="dg-t" x="120" y="236" text-anchor="middle">Return-reason notes</text>
+          <text class="dg-s" x="120" y="256" text-anchor="middle">from every return</text>
+          <rect class="dg-box" x="20" y="292" width="200" height="64" rx="10"/>
+          <text class="dg-t" x="120" y="320" text-anchor="middle">Gorgias tickets</text>
+          <text class="dg-s" x="120" y="340" text-anchor="middle">support conversations</text>
+
+          <path class="dg-line" d="M220 72 H245 M220 156 H245 M220 240 H245 M220 324 H245 M245 72 V324"/>
+          <path class="dg-line" d="M245 156 H268" marker-end="url(#arw)"/>
+
+          <rect class="dg-hi" x="270" y="98" width="200" height="116" rx="10"/>
+          <text class="dg-k" x="370" y="128" text-anchor="middle">LLM CLASSIFICATION</text>
+          <text class="dg-t" x="370" y="152" text-anchor="middle">Tag themes</text>
+          <text class="dg-s" x="370" y="172" text-anchor="middle">and sentiment, checked</text>
+          <text class="dg-s" x="370" y="190" text-anchor="middle">against 500 hand labels</text>
+
+          <path class="dg-line" d="M470 156 H498" marker-end="url(#arw)"/>
+
+          <rect class="dg-box" x="500" y="98" width="200" height="116" rx="10"/>
+          <text class="dg-k" x="600" y="128" text-anchor="middle">JOIN</text>
+          <text class="dg-t" x="600" y="152" text-anchor="middle">Cost each issue</text>
+          <text class="dg-s" x="600" y="172" text-anchor="middle">with return rates</text>
+          <text class="dg-s" x="600" y="190" text-anchor="middle">and refund dollars</text>
+
+          <path class="dg-line" d="M700 156 H728" marker-end="url(#arw)"/>
+
+          <rect class="dg-solid" x="730" y="98" width="250" height="116" rx="10"/>
+          <text class="dg-ki" x="855" y="128" text-anchor="middle">MONTHLY REPORT</text>
+          <text class="dg-ti" x="855" y="152" text-anchor="middle">Top 10 fixable issues</text>
+          <text class="dg-si" x="855" y="172" text-anchor="middle">example quotes and the cost</text>
+          <text class="dg-si" x="855" y="190" text-anchor="middle">of leaving each one alone</text>
+
+          <path class="dg-dash" d="M370 214 V262"/>
+          <text class="dg-k" x="388" y="250">EXAMPLE THEMES</text>
+          <rect class="dg-group" x="270" y="270" width="150" height="38" rx="19"/>
+          <text class="dg-s" x="345" y="294" text-anchor="middle" style="fill:#e8edf5">runs small in hips</text>
+          <rect class="dg-group" x="432" y="270" width="206" height="38" rx="19"/>
+          <text class="dg-s" x="535" y="294" text-anchor="middle" style="fill:#e8edf5">fabric pills after washing</text>
+          <rect class="dg-group" x="650" y="270" width="196" height="38" rx="19"/>
+          <text class="dg-s" x="748" y="294" text-anchor="middle" style="fill:#e8edf5">color differs from photo</text>
+        </svg>
+      </div>
+      <p class="dg-hint">Scroll sideways to see the full diagram →</p>
+      <p class="dg-note">The product team sees which complaints cost the most, not just which ones are loudest.</p>
+    </figure>
+
+    <div class="cs-bottom reveal">
+      <div>
+        <p class="cs-h">Outcomes</p>
+        <div class="table-wrap">
+          <table class="outcomes">
+            <thead><tr><th>Measure</th><th>Before</th><th>After</th></tr></thead>
+            <tbody>
+              <tr><td>Return rate</td><td>24%</td><td>17%</td></tr>
+              <tr><td>Feedback items analyzed per month</td><td>About 100 by hand</td><td>All, about 5,000</td></tr>
+              <tr><td>Tagging accuracy versus human labels</td><td>—</td><td>91%</td></tr>
+              <tr><td>Annual refund and reverse-logistics cost avoided</td><td>—</td><td>About $640K</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="side">
+        <div class="cs-block">
+          <h4>Fixes that drove it</h4>
+          <p>Updated size charts on three best-selling cuts, a fabric change on one line, and reshot photos for colors that looked wrong on screen.</p>
+        </div>
+        <div class="cs-block">
+          <h4>Stack</h4>
+          <div class="svc-stack"><span class="svc-tag">Review and ticket exports</span><span class="svc-tag">BigQuery</span><span class="svc-tag">LLM classification</span><span class="svc-tag">Validation set</span><span class="svc-tag">Looker Studio</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 7 ============ -->
+<section class="cs" id="cs-7">
+  <div class="container">
+    <div class="cs-head reveal">
+      <span class="cs-num">07</span>
+      <p class="s-label">Anomaly monitoring and automated reporting</p>
+      <p class="cs-brand"><strong>Saltwind Pet Supply</strong></p>
+      <p class="cs-lead">Went from finding problems days late to getting a <strong>plain-English alert by 8 AM</strong>, catching a suppressed best-seller listing within hours instead of after a lost weekend.</p>
+    </div>
+    <div class="cs-grid reveal">
+      <div class="cs-block"><h4>The client</h4><p>A $6M pet products brand on Amazon, Walmart Marketplace and Shopify, run by a team of six.</p></div>
+      <div class="cs-block"><h4>The challenge</h4><p>Nobody had time to check dashboards daily. A hijacked Buy Box, a suppressed listing or a broken data feed was usually discovered by accident, sometimes after a week of lost sales.</p></div>
+    </div>
+    <div class="cs-approach reveal">
+      <p class="cs-h">The approach</p>
+      <ol class="steps">
+        <li><strong>Scheduled checks every morning</strong> across sales by SKU and channel, Buy Box ownership, listing status, competitor prices and the health of every data pipeline.</li>
+        <li>Compared each metric to its <strong>expected range for that day of the week and season</strong>, so normal weekend dips don't trigger alarms.</li>
+        <li>Scored each anomaly by <strong>dollars at risk</strong> and grouped related alerts (a stockout and the sales drop it causes become one alert).</li>
+        <li>An <strong>AI agent investigates</strong> each alert (checking listing status, inventory and recent changes) and posts a short summary with the likely cause and suggested next step to Slack.</li>
+      </ol>
+    </div>
+
+    <figure class="diagram reveal">
+      <div class="dg-head">
+        <figcaption class="dg-title">Problems are found, explained and posted to Slack before the team starts work</figcaption>
+        <span class="dg-meta">Monitoring flow · 5 daily checks to 1 Slack summary</span>
+      </div>
+      <div class="dg-scroll">
+        <svg viewBox="0 0 1000 440" width="1000" height="440" role="img" aria-labelledby="d7t" xmlns="http://www.w3.org/2000/svg">
+          <title id="d7t">Five morning checks (sales, Buy Box, listing status, competitor prices, pipeline health) pass through an expected-range filter that drops normal swings, then are ranked by dollars at risk, investigated by an AI agent, and summarized in Slack by 8 AM.</title>
+          <text class="dg-k" x="120" y="26" text-anchor="middle">EVERY MORNING</text>
+
+          <rect class="dg-box" x="20" y="44"  width="200" height="60" rx="10"/>
+          <text class="dg-t" x="120" y="71"  text-anchor="middle">Sales</text>
+          <text class="dg-s" x="120" y="90"  text-anchor="middle">by SKU and channel</text>
+          <rect class="dg-box" x="20" y="120" width="200" height="60" rx="10"/>
+          <text class="dg-t" x="120" y="147" text-anchor="middle">Buy Box</text>
+          <text class="dg-s" x="120" y="166" text-anchor="middle">who owns it</text>
+          <rect class="dg-box" x="20" y="196" width="200" height="60" rx="10"/>
+          <text class="dg-t" x="120" y="223" text-anchor="middle">Listing status</text>
+          <text class="dg-s" x="120" y="242" text-anchor="middle">active or suppressed</text>
+          <rect class="dg-box" x="20" y="272" width="200" height="60" rx="10"/>
+          <text class="dg-t" x="120" y="299" text-anchor="middle">Competitor prices</text>
+          <text class="dg-s" x="120" y="318" text-anchor="middle">on key products</text>
+          <rect class="dg-box" x="20" y="348" width="200" height="60" rx="10"/>
+          <text class="dg-t" x="120" y="375" text-anchor="middle">Pipeline health</text>
+          <text class="dg-s" x="120" y="394" text-anchor="middle">every data feed</text>
+
+          <path class="dg-line" d="M220 74 H245 M220 150 H245 M220 226 H245 M220 302 H245 M220 378 H245 M245 74 V378"/>
+          <path class="dg-line" d="M245 226 H268" marker-end="url(#arw)"/>
+
+          <rect class="dg-box" x="270" y="166" width="160" height="120" rx="10"/>
+          <text class="dg-k" x="350" y="196" text-anchor="middle">FILTER</text>
+          <text class="dg-t" x="350" y="220" text-anchor="middle">Expected range</text>
+          <text class="dg-s" x="350" y="242" text-anchor="middle">for the day of week</text>
+          <text class="dg-s" x="350" y="260" text-anchor="middle">and season</text>
+
+          <path class="dg-ghost" d="M350 286 V338" marker-end="url(#arw-ghost)"/>
+          <rect class="dg-quiet" x="270" y="340" width="160" height="56" rx="10"/>
+          <text class="dg-s" x="350" y="364" text-anchor="middle">Normal swings</text>
+          <text class="dg-s" x="350" y="382" text-anchor="middle">dropped as noise</text>
+
+          <path class="dg-line" d="M430 226 H458" marker-end="url(#arw)"/>
+
+          <rect class="dg-box" x="460" y="166" width="160" height="120" rx="10"/>
+          <text class="dg-k" x="540" y="196" text-anchor="middle">PRIORITIZE</text>
+          <text class="dg-t" x="540" y="220" text-anchor="middle">Rank by $ at risk</text>
+          <text class="dg-s" x="540" y="242" text-anchor="middle">and group related</text>
+          <text class="dg-s" x="540" y="260" text-anchor="middle">alerts into one</text>
+
+          <path class="dg-line" d="M620 226 H648" marker-end="url(#arw)"/>
+
+          <rect class="dg-hi" x="650" y="166" width="150" height="120" rx="10"/>
+          <text class="dg-k" x="725" y="196" text-anchor="middle">AI AGENT</text>
+          <text class="dg-t" x="725" y="220" text-anchor="middle">Investigates</text>
+          <text class="dg-s" x="725" y="242" text-anchor="middle">listing, inventory,</text>
+          <text class="dg-s" x="725" y="260" text-anchor="middle">recent changes</text>
+
+          <path class="dg-line" d="M800 226 H828" marker-end="url(#arw)"/>
+
+          <rect class="dg-solid" x="830" y="166" width="150" height="120" rx="10"/>
+          <text class="dg-ki" x="905" y="196" text-anchor="middle">BY 8 AM</text>
+          <text class="dg-ti" x="905" y="220" text-anchor="middle">Slack summary</text>
+          <text class="dg-si" x="905" y="242" text-anchor="middle">likely cause and</text>
+          <text class="dg-si" x="905" y="260" text-anchor="middle">suggested next step</text>
+        </svg>
+      </div>
+      <p class="dg-hint">Scroll sideways to see the full diagram →</p>
+      <p class="dg-note">Normal swings are filtered out first, so the few alerts that reach Slack are worth acting on.</p>
+    </figure>
+
+    <div class="cs-bottom reveal">
+      <div>
+        <p class="cs-h">Outcomes</p>
+        <div class="table-wrap">
+          <table class="outcomes">
+            <thead><tr><th>Measure</th><th>Before</th><th>After</th></tr></thead>
+            <tbody>
+              <tr><td>Time to detect a listing or Buy Box problem</td><td>2–7 days</td><td>Under 12 hours</td></tr>
+              <tr><td>Weekly reporting time</td><td>5 hours</td><td>0 (automated)</td></tr>
+              <tr><td>Alerts per week</td><td>—</td><td>4–6, all actionable</td></tr>
+              <tr><td>Sales protected, first six months</td><td>—</td><td>About $85K</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="side">
+        <div class="cs-block">
+          <h4>Stack</h4>
+          <div class="svc-stack"><span class="svc-tag">Airflow or Dagster</span><span class="svc-tag">BigQuery</span><span class="svc-tag">dbt tests</span><span class="svc-tag">Python anomaly detection</span><span class="svc-tag">LLM investigation agent</span><span class="svc-tag">Slack</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="audit">
+  <div class="container">
+    <div class="cta-box reveal">
+      <p class="s-label">Start with a profit leak audit</p>
+      <h2>Find out where your<br><span>margin is leaking</span></h2>
+      <p>Most engagements begin with a two-week audit: we connect your sales, fee, ad and inventory data and show you where margin is leaking, with a dollar figure on each issue. You keep the findings whether or not we work together further.</p>
+      <p>If you sell on Shopify, Amazon, Walmart, Target or Costco and want to know your true profit by product and channel, get in touch to book a 30-minute discovery call.</p>
+      <div class="hero-actions">
+        <a href="mailto:info@dflabs.in?subject=Profit%20leak%20audit%20%E2%80%93%20discovery%20call" class="btn-primary">
+          Book a discovery call
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+        <a href="data-foundation-labs-ai.html#services" class="btn-ghost">Explore our services</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="data-foundation-labs-ai.html" class="logo">
+          <div class="logo-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M12 2L4 7l8 5 8-5-8-5zM4 12l8 5 8-5M4 17l8 5 8-5"/></svg>
+          </div>
+          <div class="logo-wordmark">
+            <strong>Data Foundation Labs</strong>
+            <span>DF LABS · IN</span>
+          </div>
+        </a>
+        <p>Turning data complexity into competitive advantage. We help enterprises build reliable, insight-driven data systems — faster and with less risk.</p>
+      </div>
+      <div class="footer-col">
+        <h6>Case Studies</h6>
+        <ul>
+          <li><a href="#cs-1">Profit warehouse</a></li>
+          <li><a href="#cs-2">AI analyst</a></li>
+          <li><a href="#cs-3">Demand forecasting</a></li>
+          <li><a href="#cs-4">Ad optimization</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h6>&nbsp;</h6>
+        <ul>
+          <li><a href="#cs-5">Supplier analytics</a></li>
+          <li><a href="#cs-6">Review intelligence</a></li>
+          <li><a href="#cs-7">Anomaly monitoring</a></li>
+          <li><a href="#audit">Profit leak audit</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h6>Contact</h6>
+        <ul>
+          <li><a href="mailto:info@dflabs.in">info@dflabs.in</a></li>
+          <li><a href="data-foundation-labs-ai.html#process">Book a Discovery Call</a></li>
+          <li><a href="https://www.linkedin.com/company/data-foundation-labs">LinkedIn</a></li>
+          <li><a href="careers.html">Careers</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Data Foundation Labs. All rights reserved.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => navbar.classList.toggle('scrolled', window.scrollY > 40));
+  function toggleNav() { document.getElementById('navLinks').classList.toggle('open'); }
+  document.getElementById('navLinks').querySelectorAll('a').forEach(a =>
+    a.addEventListener('click', () => document.getElementById('navLinks').classList.remove('open'))
+  );
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 60);
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.08 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
