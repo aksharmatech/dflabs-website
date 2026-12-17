@@ -288,6 +288,8 @@
       display: flex; flex-direction: column;
     }
     .case-card:hover { border-color: var(--border-b); transform: translateY(-4px); }
+    /* A lone card on the last row sits in the middle column */
+    .cases-grid > .case-card:last-child:nth-child(3n+1) { grid-column: 2; }
     .case-header { padding: 28px 28px 20px; border-bottom: 1px solid var(--border); }
     .case-industry {
       font-family: var(--font-m); font-size: 0.68rem; letter-spacing: 0.12em;
@@ -306,6 +308,24 @@
     .case-impact .case-section-label { color: rgba(255,255,255,0.7); }
     .case-impact .case-section-label::before { background: rgba(255,255,255,0.5); }
     .case-impact p { color: #d0e8ff; margin-bottom: 0; font-size: 0.875rem; font-weight: 500; }
+    .case-link {
+      display: inline-flex; align-items: center; gap: 6px; margin-top: 14px;
+      font-size: 0.8rem; font-weight: 600; color: #fff;
+      border-bottom: 1px solid rgba(255,255,255,0.4); transition: border-color 0.2s;
+    }
+    .case-link:hover { border-color: #fff; }
+    .case-filters { display: flex; flex-wrap: wrap; gap: 10px; margin: -24px 0 32px; }
+    .case-filter {
+      font-family: var(--font-b); font-size: 0.85rem; cursor: pointer;
+      background: none; border: 1px solid var(--border-b); color: var(--muted);
+      padding: 8px 18px; border-radius: 100px; transition: border-color 0.2s, color 0.2s, background 0.2s;
+    }
+    .case-filter:hover { color: var(--white); border-color: var(--blue-light); }
+    .case-filter.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .case-filter span { opacity: 0.7; margin-left: 4px; }
+    .case-card[hidden] { display: none; }
+    .cases-note { font-size: 0.8rem; color: var(--dim); margin-top: 24px; }
+    .cases-note a { color: var(--blue-light); }
 
     /* ADVANTAGE */
     #advantage { padding: 100px 0; }
@@ -431,6 +451,7 @@
       .engage-grid { grid-template-columns: 1fr; }
       .stack-grid { grid-template-columns: repeat(3, 1fr); }
       .cases-grid { grid-template-columns: 1fr; }
+      .cases-grid > .case-card:last-child:nth-child(3n+1) { grid-column: auto; }
       .advantage-big { grid-template-columns: 1fr; }
       .advantage-small { grid-template-columns: 1fr 1fr; }
       .footer-grid { grid-template-columns: 1fr 1fr; }
@@ -720,11 +741,135 @@
   <div class="container">
     <div class="reveal">
       <p class="s-label">Case Studies</p>
-      <h2 class="s-title">Proven Impact in Complex,<br>Regulated Environments</h2>
-      <p class="s-sub">Real-world results across industries demonstrate our ability to deliver measurable outcomes.</p>
+      <h2 class="s-title">Proven Impact, From Retail<br>to Regulated Enterprises</h2>
+      <p class="s-sub">Results across retail, financial services, hospitality and SaaS demonstrate our ability to deliver measurable outcomes.</p>
     </div>
-    <div class="cases-grid reveal">
-      <div class="case-card">
+    <div class="case-filters reveal" role="group" aria-label="Filter case studies">
+      <button type="button" class="case-filter active" data-filter="all" aria-pressed="true">All<span>10</span></button>
+      <button type="button" class="case-filter" data-filter="retail" aria-pressed="false">Retail &amp; E-commerce<span>7</span></button>
+      <button type="button" class="case-filter" data-filter="enterprise" aria-pressed="false">Enterprise<span>3</span></button>
+    </div>
+    <div class="cases-grid reveal" id="casesGrid">
+      <div class="case-card" data-group="retail">
+        <div class="case-header">
+          <p class="case-industry">Retail · Home goods</p>
+          <h3>Unified Sales &amp; Profit Warehouse</h3>
+        </div>
+        <div class="case-body">
+          <p class="case-section-label">Challenge</p>
+          <p>Revenue, marketplace fees, ad spend and landed cost lived in separate systems. Month-end profit took six days and wasn't trusted at SKU level.</p>
+          <p class="case-section-label">Solution</p>
+          <p>Connected Shopify, Amazon, ad platforms and the COGS sheet into BigQuery, with dbt models and one contribution-margin formula per order line.</p>
+        </div>
+        <div class="case-impact">
+          <p class="case-section-label">Impact</p>
+          <p>True margin on all 340 SKUs, refreshed daily. 75 money-losing SKUs found and about $210K a year in margin recovered.</p>
+          <a class="case-link" href="retail-case-studies.html#cs-1">Read the full case study →</a>
+        </div>
+      </div>
+      <div class="case-card" data-group="retail">
+        <div class="case-header">
+          <p class="case-industry">Retail · Supplements</p>
+          <h3>Ask-Your-Business AI Analyst</h3>
+        </div>
+        <div class="case-body">
+          <p class="case-section-label">Challenge</p>
+          <p>One analyst fielded 30+ ad-hoc questions a week. Most waited days, and many were never asked.</p>
+          <p class="case-section-label">Solution</p>
+          <p>A semantic layer of 40 metrics plus an AI agent in Slack that writes, runs and checks read-only SQL, and shows its work.</p>
+        </div>
+        <div class="case-impact">
+          <p class="case-section-label">Impact</p>
+          <p>Answers in under 5 minutes instead of about 3 days, 150+ questions a week, and 94% accuracy in acceptance testing.</p>
+          <a class="case-link" href="retail-case-studies.html#cs-2">Read the full case study →</a>
+        </div>
+      </div>
+      <div class="case-card" data-group="retail">
+        <div class="case-header">
+          <p class="case-industry">Retail · Outdoor gear</p>
+          <h3>Demand Forecasting &amp; Inventory Planning</h3>
+        </div>
+        <div class="case-body">
+          <p class="case-section-label">Challenge</p>
+          <p>Reorders were planned from last year's sales. Amazon stockouts hurt search rank while slow movers tied up cash.</p>
+          <p class="case-section-label">Solution</p>
+          <p>Per SKU-channel forecasts with confidence ranges, combined with stock, inbound POs and lead times into a weekly reorder sheet.</p>
+        </div>
+        <div class="case-impact">
+          <p class="case-section-label">Impact</p>
+          <p>Stockout days cut from 410 to 180 a quarter while average inventory fell from $2.2M to $1.8M.</p>
+          <a class="case-link" href="retail-case-studies.html#cs-3">Read the full case study →</a>
+        </div>
+      </div>
+      <div class="case-card" data-group="retail">
+        <div class="case-header">
+          <p class="case-industry">Retail · Cookware</p>
+          <h3>Margin-Aware Amazon Ad Optimization</h3>
+        </div>
+        <div class="case-body">
+          <p class="case-section-label">Challenge</p>
+          <p>A single ROAS target hid losses on thin-margin products and starved high-margin ones of budget.</p>
+          <p class="case-section-label">Solution</p>
+          <p>Break-even ACoS per SKU from real margin, four action groups, and an AI agent drafting bid changes for human approval.</p>
+        </div>
+        <div class="case-impact">
+          <p class="case-section-label">Impact</p>
+          <p>Ad spend down 19% with sales flat, and monthly profit after ads up from $96K to $131K.</p>
+          <a class="case-link" href="retail-case-studies.html#cs-4">Read the full case study →</a>
+        </div>
+      </div>
+      <div class="case-card" data-group="retail">
+        <div class="case-header">
+          <p class="case-industry">Retail · Snacks (CPG)</p>
+          <h3>Walmart, Target &amp; Costco Supplier Analytics</h3>
+        </div>
+        <div class="case-body">
+          <p class="case-section-label">Challenge</p>
+          <p>Store-level data sat in retailer portals, so empty shelves and phantom inventory went unnoticed for weeks.</p>
+          <p class="case-section-label">Solution</p>
+          <p>Daily portal exports into Snowflake, expected-sales scoring per store and item, weekly field task lists and AI buyer briefs.</p>
+        </div>
+        <div class="case-impact">
+          <p class="case-section-label">Impact</p>
+          <p>Walmart in-stock rate up from 89% to 95%, with about $1.1M in recovered sales in the first year.</p>
+          <a class="case-link" href="retail-case-studies.html#cs-5">Read the full case study →</a>
+        </div>
+      </div>
+      <div class="case-card" data-group="retail">
+        <div class="case-header">
+          <p class="case-industry">Retail · Apparel</p>
+          <h3>Customer &amp; Review Intelligence</h3>
+        </div>
+        <div class="case-body">
+          <p class="case-section-label">Challenge</p>
+          <p>Feedback arrived as free text in four channels. The product team acted on what was loudest, not what cost the most.</p>
+          <p class="case-section-label">Solution</p>
+          <p>LLM tagging of reviews, return notes and tickets, validated on 500 labels and joined to return and refund costs.</p>
+        </div>
+        <div class="case-impact">
+          <p class="case-section-label">Impact</p>
+          <p>Return rate down from 24% to 17%, avoiding about $640K a year in refund and reverse-logistics cost.</p>
+          <a class="case-link" href="retail-case-studies.html#cs-6">Read the full case study →</a>
+        </div>
+      </div>
+      <div class="case-card" data-group="retail">
+        <div class="case-header">
+          <p class="case-industry">Retail · Pet products</p>
+          <h3>Anomaly Monitoring &amp; Automated Reporting</h3>
+        </div>
+        <div class="case-body">
+          <p class="case-section-label">Challenge</p>
+          <p>Hijacked Buy Boxes, suppressed listings and broken feeds were found by accident, sometimes a week late.</p>
+          <p class="case-section-label">Solution</p>
+          <p>Daily checks against seasonal expected ranges, ranked by dollars at risk, with an AI agent posting the likely cause to Slack.</p>
+        </div>
+        <div class="case-impact">
+          <p class="case-section-label">Impact</p>
+          <p>Problems detected in under 12 hours instead of 2–7 days, protecting about $85K in sales in six months.</p>
+          <a class="case-link" href="retail-case-studies.html#cs-7">Read the full case study →</a>
+        </div>
+      </div>
+      <div class="case-card" data-group="enterprise">
         <div class="case-header">
           <p class="case-industry">Financial Services</p>
           <h3>Unified Mortgage Data &amp; Compliance Reporting</h3>
@@ -740,7 +885,7 @@
           <p>Unified reporting, faster regulatory compliance, and improved decision-making speed.</p>
         </div>
       </div>
-      <div class="case-card">
+      <div class="case-card" data-group="enterprise">
         <div class="case-header">
           <p class="case-industry">Hospitality Industry</p>
           <h3>Guest Data Transformation &amp; Personalization</h3>
@@ -756,7 +901,7 @@
           <p>Consistent metrics across properties and improved guest personalization capabilities.</p>
         </div>
       </div>
-      <div class="case-card">
+      <div class="case-card" data-group="enterprise">
         <div class="case-header">
           <p class="case-industry">SaaS Platform</p>
           <h3>Unified Product Analytics at Scale</h3>
@@ -773,6 +918,7 @@
         </div>
       </div>
     </div>
+    <p class="cases-note"><a href="retail-case-studies.html">See the retail case studies in full, with their architecture diagrams →</a></p>
   </div>
 </section>
 
@@ -923,6 +1069,15 @@
     });
   }, { threshold: 0.1 });
   document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // Case study filters
+  document.querySelectorAll('.case-filter').forEach(btn => btn.addEventListener('click', () => {
+    const f = btn.dataset.filter;
+    document.querySelectorAll('.case-filter').forEach(b => {
+      const on = b === btn; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on);
+    });
+    document.querySelectorAll('#casesGrid .case-card').forEach(c => { c.hidden = f !== 'all' && c.dataset.group !== f; });
+  }));
 
   // CTA email capture: submit via Formspree (or your endpoint) and show message
   const ctaForm = document.getElementById('cta-email-form');
